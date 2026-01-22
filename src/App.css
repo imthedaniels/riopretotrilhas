@@ -611,37 +611,167 @@
 
 /* Total */
 .total-section {
-  background: linear-gradient(135deg, rgba(255, 107, 0, 0.2), rgba(255, 140, 0, 0.15));
-  border: 2px solid var(--orange-start);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
   border-radius: 20px;
-  padding: 30px;
+  padding: 25px;
   margin-bottom: 30px;
+}
+
+.total-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.total-header svg {
+  width: 22px;
+  height: 22px;
+  color: var(--orange-mid);
+}
+
+.total-header span {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.total-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .total-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 0;
-  color: var(--white-muted);
+  padding: 12px 15px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
 }
 
-.total-row.main {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  margin-top: 15px;
-  padding-top: 20px;
+.total-row-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--white);
 }
 
-.total-row.main span:first-child {
-  font-size: 1.2rem;
+.total-row-label svg {
+  width: 18px;
+  height: 18px;
+  color: var(--orange-mid);
+}
+
+.total-row-calc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.calc-detail {
+  font-size: 0.8rem;
+  color: var(--white-subtle);
+}
+
+.calc-result {
   font-weight: 600;
   color: var(--white);
 }
 
-.total-row.main span:last-child {
+.total-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--orange-mid), transparent);
+  margin: 20px 0;
+}
+
+.total-final {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  background: linear-gradient(135deg, rgba(255, 107, 0, 0.15), rgba(255, 140, 0, 0.1));
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.total-final > span:first-child {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: 2.5rem;
+  font-size: 1.3rem;
+  letter-spacing: 0.05em;
+}
+
+.total-value {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
   color: var(--orange-end);
+}
+
+.payment-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.payment-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+
+.payment-item.now {
+  border-color: rgba(34, 197, 94, 0.3);
+  background: rgba(34, 197, 94, 0.05);
+}
+
+.payment-item.later {
+  border-color: rgba(255, 179, 71, 0.3);
+  background: rgba(255, 179, 71, 0.05);
+}
+
+.payment-item-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.payment-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  width: fit-content;
+}
+
+.payment-item.now .payment-badge {
+  background: rgba(34, 197, 94, 0.2);
+  color: var(--success);
+}
+
+.payment-item.later .payment-badge {
+  background: rgba(255, 179, 71, 0.2);
+  color: var(--orange-end);
+}
+
+.payment-item-label > span:last-child {
+  font-size: 0.85rem;
+  color: var(--white-subtle);
+}
+
+.payment-item-value {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5rem;
+  color: var(--white);
 }
 
 /* WhatsApp Button */
@@ -715,15 +845,51 @@
   margin-bottom: 10px;
 }
 
-.payment-info .pix {
-  display: inline-block;
+.pix-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+
+.pix-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   background: rgba(255, 255, 255, 0.1);
-  padding: 8px 16px;
+  border: 1px solid var(--border-subtle);
+  padding: 10px 16px;
   border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.pix-copy:hover {
+  background: rgba(255, 107, 0, 0.2);
+  border-color: var(--orange-mid);
+}
+
+.pix-copy .pix-number {
   font-family: monospace;
   font-size: 1rem;
-  margin-top: 5px;
   color: var(--orange-end);
+}
+
+.pix-copy svg {
+  width: 18px;
+  height: 18px;
+  color: var(--white-muted);
+}
+
+.pix-copy:hover svg {
+  color: var(--orange-mid);
+}
+
+.pix-copied {
+  font-size: 0.85rem;
+  color: var(--success);
+  animation: fadeIn 0.3s ease;
 }
 
 .payment-info .deadline {
@@ -810,8 +976,37 @@
     align-items: center;
   }
 
-  .total-row.main span:last-child {
-    font-size: 2rem;
+  .total-value {
+    font-size: 1.8rem;
+  }
+
+  .payment-breakdown {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .payment-item {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .payment-item-value {
+    font-size: 1.3rem;
+  }
+
+  .total-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .total-row-calc {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    justify-content: space-between;
   }
 }
 

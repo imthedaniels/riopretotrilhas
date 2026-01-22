@@ -4,6 +4,7 @@ import './App.css'
 const PRICE_PER_PERSON = 590
 const TENT_PRICE = 60
 const WHATSAPP_NUMBER = '5517992782316'
+const PIX_KEY = '13134630869'
 
 interface Person {
   id: number
@@ -13,6 +14,13 @@ interface Person {
 function App() {
   const [people, setPeople] = useState<Person[]>([{ id: 1, name: '' }])
   const [tentCount, setTentCount] = useState(0)
+  const [pixCopied, setPixCopied] = useState(false)
+
+  const copyPix = () => {
+    navigator.clipboard.writeText(PIX_KEY)
+    setPixCopied(true)
+    setTimeout(() => setPixCopied(false), 2000)
+  }
 
   const addPerson = () => {
     const newId = people.length > 0 ? Math.max(...people.map(p => p.id)) + 1 : 1
@@ -42,6 +50,7 @@ function App() {
 
   const sendWhatsApp = () => {
     const names = validPeople.map(p => `- ${p.name.trim()}`).join('\n')
+    const halfPayment = total / 2
     
     let message = `*RESERVA - CARNAVAL 2026 CAMPING BOTUCATU*\n\n`
     message += `*Participantes (${validPeople.length}):*\n${names}\n\n`
@@ -54,16 +63,16 @@ function App() {
     
     message += `\n*TOTAL: ${formatCurrency(total)}*\n\n`
     message += `----------------------------\n`
+    message += `*PAGAMENTO:*\n`
+    message += `- 50% na reserva: *${formatCurrency(halfPayment)}*\n`
+    message += `- Restante ate 06/02: *${formatCurrency(halfPayment)}*\n\n`
+    message += `*PIX:* ${PIX_KEY}\n`
+    message += `*Nome:* Claudia Maria Perini\n\n`
+    message += `----------------------------\n`
     message += `*DADOS DO EVENTO:*\n`
     message += `Data: 14 a 17 de Fevereiro 2026\n`
     message += `Ponto de encontro: Posto Chiesa Brasilia - Av. Fernando Costa\n`
     message += `Horario de saida: 4h\n\n`
-    message += `----------------------------\n`
-    message += `*PAGAMENTO:*\n`
-    message += `- 50% na reserva\n`
-    message += `- Restante ate 06/02/2026\n\n`
-    message += `*PIX:* 131.346.308-69\n`
-    message += `*Nome:* Claudia Maria Perini\n\n`
     message += `----------------------------\n`
     message += `Ultimo dia para reservar: *06/02/2026*\n\n`
     message += `Envie os comprovantes de pagamento neste mesmo numero!`
@@ -378,21 +387,61 @@ function App() {
           </div>
 
           <div className="total-section">
-            <div className="total-row">
-              <span>{people.length} pessoa{people.length > 1 ? 's' : ''} × R$ 590,00</span>
-              <span>{formatCurrency(peopleTotal)}</span>
+            <div className="total-header">
+              <ReceiptIcon />
+              <span>Resumo da Reserva</span>
             </div>
-            {tentCount > 0 && (
+            
+            <div className="total-items">
               <div className="total-row">
-                <span>{tentCount} barraca{tentCount > 1 ? 's' : ''} × R$ 60,00</span>
-                <span>{formatCurrency(tentTotal)}</span>
+                <div className="total-row-label">
+                  <UsersIcon />
+                  <span>{people.length} pessoa{people.length > 1 ? 's' : ''}</span>
+                </div>
+                <div className="total-row-calc">
+                  <span className="calc-detail">{people.length} × R$ 590</span>
+                  <span className="calc-result">{formatCurrency(peopleTotal)}</span>
+                </div>
               </div>
-            )}
-            <div className="total-row main">
-              <span>TOTAL</span>
-              <span>{formatCurrency(total)}</span>
+              
+              {tentCount > 0 && (
+                <div className="total-row">
+                  <div className="total-row-label">
+                    <TentIcon />
+                    <span>{tentCount} barraca{tentCount > 1 ? 's' : ''}</span>
+                  </div>
+                  <div className="total-row-calc">
+                    <span className="calc-detail">{tentCount} × R$ 60</span>
+                    <span className="calc-result">{formatCurrency(tentTotal)}</span>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
+
+            <div className="total-divider"></div>
+
+            <div className="total-final">
+              <span>TOTAL</span>
+              <span className="total-value">{formatCurrency(total)}</span>
+            </div>
+
+            <div className="payment-breakdown">
+              <div className="payment-item now">
+                <div className="payment-item-label">
+                  <span className="payment-badge">AGORA</span>
+                  <span>50% na reserva</span>
+                </div>
+                <span className="payment-item-value">{formatCurrency(total / 2)}</span>
+              </div>
+              <div className="payment-item later">
+                <div className="payment-item-label">
+                  <span className="payment-badge">ATÉ 06/02</span>
+                  <span>Restante</span>
+                </div>
+                <span className="payment-item-value">{formatCurrency(total / 2)}</span>
+              </div>
+            </div>
+      </div>
 
           <button 
             className="whatsapp-btn" 
@@ -407,13 +456,20 @@ function App() {
             <h4><DollarIcon /> Condições de Pagamento</h4>
             <p>• 50% na reserva</p>
             <p>• Restante até <strong>06/02/2026</strong></p>
-            <p>PIX: <span className="pix">131.346.308-69</span></p>
+            <div className="pix-container">
+              <span>PIX:</span>
+              <button className="pix-copy" onClick={copyPix}>
+                <span className="pix-number">{PIX_KEY}</span>
+                {pixCopied ? <CheckIcon /> : <CopyIcon />}
+        </button>
+              {pixCopied && <span className="pix-copied">Copiado!</span>}
+            </div>
             <p style={{ marginTop: '5px', fontSize: '0.9rem' }}>Cláudia Maria Perini</p>
             <div className="deadline">
               ⚠️ Último dia para reservar: <strong>06/02/2026</strong>
             </div>
           </div>
-        </div>
+      </div>
       </section>
 
       {/* Footer */}
@@ -472,6 +528,18 @@ const DollarIcon = () => (
 const CheckIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
     <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+  </svg>
+)
+
+const CopyIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+  </svg>
+)
+
+const ReceiptIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 14.25l6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0c1.1.128 1.907 1.077 1.907 2.185zM9.75 9h.008v.008H9.75V9zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm4.125 4.5h.008v.008h-.008V13.5zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
   </svg>
 )
 
