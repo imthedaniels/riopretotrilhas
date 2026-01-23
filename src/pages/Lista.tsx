@@ -45,6 +45,7 @@ function Lista() {
   const [formValorPago, setFormValorPago] = useState(0)
   const [formValorPagoDisplay, setFormValorPagoDisplay] = useState('')
   const [formObs, setFormObs] = useState('')
+  const [formPrecisaCarona, setFormPrecisaCarona] = useState(false)
   const [salvando, setSalvando] = useState(false)
 
   // Abas
@@ -271,7 +272,8 @@ function Lista() {
       valor_pago: formValorPago,
       status,
       data_reserva: new Date().toISOString(),
-      observacoes: formObs || undefined
+      observacoes: formObs || undefined,
+      precisa_carona: formPrecisaCarona
     }
 
     const { error } = await supabase.from('reservas').insert([novaReserva])
@@ -286,6 +288,7 @@ function Lista() {
       setFormValorPago(0)
       setFormValorPagoDisplay('')
       setFormObs('')
+      setFormPrecisaCarona(false)
       setShowForm(false)
       carregarReservas()
     }
@@ -401,10 +404,11 @@ function Lista() {
   const totalPessoasConfirmadas = confirmados.reduce((acc, r) => acc + r.quantidade_pessoas, 0)
   const totalBarracasConfirmadas = confirmados.reduce((acc, r) => acc + r.quantidade_barracas, 0)
 
-  // Todas as pessoas confirmadas para caronas
-  const todasPessoas = confirmados.flatMap(r => r.pessoas)
+  // Pessoas confirmadas que precisam de carona
+  const reservasPrecisandoCarona = confirmados.filter(r => r.precisa_carona === true)
+  const todasPessoasPrecisandoCarona = reservasPrecisandoCarona.flatMap(r => r.pessoas)
   const pessoasEmVeiculos = veiculos.flatMap(v => v.passageiros)
-  const pessoasSemCarona = todasPessoas.filter(p => !pessoasEmVeiculos.includes(p))
+  const pessoasSemCarona = todasPessoasPrecisandoCarona.filter(p => !pessoasEmVeiculos.includes(p))
   const totalVagas = veiculos.reduce((acc, v) => acc + v.vagas, 0)
   const totalOcupadas = veiculos.reduce((acc, v) => acc + v.passageiros.length, 0)
 
@@ -555,6 +559,16 @@ function Lista() {
             />
           </div>
 
+          <label className="carona-checkbox-admin">
+            <input 
+              type="checkbox" 
+              checked={formPrecisaCarona} 
+              onChange={(e) => setFormPrecisaCarona(e.target.checked)}
+            />
+            <span className="checkmark"></span>
+            <span>🚗 Precisa de carona</span>
+          </label>
+
           <div className="form-total">
             <span>Valor Total:</span>
             <strong>{formatCurrency(calcularValorTotal())}</strong>
@@ -678,8 +692,8 @@ function Lista() {
           <div className="dash-card">
             <span className="dash-icon">👥</span>
             <div className="dash-info">
-              <span className="dash-value">{todasPessoas.length}</span>
-              <span className="dash-label">Total confirmados</span>
+              <span className="dash-value">{todasPessoasPrecisandoCarona.length}</span>
+              <span className="dash-label">Precisam de carona</span>
             </div>
           </div>
           <div className="dash-card">

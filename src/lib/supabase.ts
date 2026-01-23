@@ -18,6 +18,7 @@ export interface Reserva {
   status: 'pendente' | 'parcial' | 'pago'
   data_reserva: string
   observacoes?: string
+  precisa_carona?: boolean
 }
 
 export interface Veiculo {

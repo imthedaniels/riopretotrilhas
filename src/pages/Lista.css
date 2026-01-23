@@ -399,6 +399,65 @@
   color: #ffb347;
 }
 
+/* Carona Checkbox Admin */
+.carona-checkbox-admin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: all 0.2s;
+}
+
+.carona-checkbox-admin:hover {
+  border-color: #ff6b00;
+  background: rgba(255, 107, 0, 0.05);
+}
+
+.carona-checkbox-admin input {
+  display: none;
+}
+
+.carona-checkbox-admin .checkmark {
+  width: 22px;
+  height: 22px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.carona-checkbox-admin .checkmark::after {
+  content: '✓';
+  font-size: 12px;
+  color: #fff;
+  opacity: 0;
+  transform: scale(0);
+  transition: all 0.2s;
+}
+
+.carona-checkbox-admin input:checked + .checkmark {
+  background: linear-gradient(135deg, #ff6b00, #ff8c00);
+  border-color: #ff6b00;
+}
+
+.carona-checkbox-admin input:checked + .checkmark::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.carona-checkbox-admin span:last-child {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
 .form-total {
   display: flex;
   justify-content: space-between;

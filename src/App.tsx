@@ -40,6 +40,7 @@ interface Person {
 function App() {
   const [people, setPeople] = useState<Person[]>([{ id: 1, name: '' }])
   const [tentCount, setTentCount] = useState(0)
+  const [precisaCarona, setPrecisaCarona] = useState(false)
   const [pixCopied, setPixCopied] = useState(false)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const [enviando, setEnviando] = useState(false)
@@ -115,6 +116,7 @@ function App() {
         valor_pago: 0,
         status: 'pendente' as const,
         data_reserva: new Date().toISOString(),
+        precisa_carona: precisaCarona,
       }
 
       const { error } = await supabase.from('reservas').insert([reserva])
@@ -535,6 +537,21 @@ function App() {
                 </button>
               </div>
             </div>
+          </div>
+
+          <div className="carona-section">
+            <label className="carona-checkbox">
+              <input 
+                type="checkbox" 
+                checked={precisaCarona} 
+                onChange={(e) => setPrecisaCarona(e.target.checked)}
+              />
+              <span className="carona-checkmark"></span>
+              <div className="carona-label">
+                <span className="carona-title">🚗 {people.length > 1 ? 'Precisamos de carona' : 'Preciso de carona'}</span>
+                <span className="carona-desc">Marque se {people.length > 1 ? 'precisarem' : 'precisar'} de transporte até o camping</span>
+              </div>
+            </label>
           </div>
 
           <div className="total-section">

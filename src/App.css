@@ -702,6 +702,82 @@
   font-weight: 600;
 }
 
+/* Carona Section */
+.carona-section {
+  margin-bottom: 30px;
+}
+
+.carona-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.carona-checkbox:hover {
+  border-color: var(--orange-mid);
+  background: rgba(255, 107, 0, 0.05);
+}
+
+.carona-checkbox input {
+  display: none;
+}
+
+.carona-checkmark {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  border: 2px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.carona-checkmark::after {
+  content: '✓';
+  color: var(--white);
+  font-size: 14px;
+  font-weight: bold;
+  opacity: 0;
+  transform: scale(0);
+  transition: all 0.2s ease;
+}
+
+.carona-checkbox input:checked + .carona-checkmark {
+  background: linear-gradient(135deg, var(--orange-start), var(--orange-end));
+  border-color: var(--orange-mid);
+}
+
+.carona-checkbox input:checked + .carona-checkmark::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.carona-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.carona-title {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--white);
+}
+
+.carona-desc {
+  font-size: 0.85rem;
+  color: var(--white-muted);
+}
+
 /* Total */
 .total-section {
   background: var(--bg-card);
