@@ -1,9 +1,34 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 
-const PRICE_PER_PERSON = 590
+// Importar imagens da galeria
+import img1 from './assets/images/a (1).jpeg'
+import img2 from './assets/images/a (2).jpeg'
+import img3 from './assets/images/a (3).jpeg'
+import img4 from './assets/images/a (4).jpeg'
+import img5 from './assets/images/a (5).jpeg'
+import img6 from './assets/images/a (6).jpeg'
+import img7 from './assets/images/a (7).jpeg'
+import img8 from './assets/images/a (8).jpeg'
+import img9 from './assets/images/a (9).jpeg'
+import img10 from './assets/images/a (10).jpeg'
+import img11 from './assets/images/a (11).jpeg'
+import img12 from './assets/images/a (12).jpeg'
+import img13 from './assets/images/a (13).jpeg'
+import img14 from './assets/images/a (14).jpeg'
+import img15 from './assets/images/a (15).jpeg'
+import img16 from './assets/images/a (16).jpeg'
+import img17 from './assets/images/a (17).jpeg'
+import img18 from './assets/images/a (18).jpeg'
+
+const galleryImages = [
+  img1, img2, img3, img4, img5, img6, img7, img8, img9,
+  img10, img11, img12, img13, img14, img15, img16, img17, img18
+]
+
+const PRICE_PER_PERSON = 295
 const TENT_PRICE = 60
-const WHATSAPP_NUMBER = '5517992782316'
+const WHATSAPP_NUMBER = '5517997312002'
 const PIX_KEY = '13134630869'
 
 interface Person {
@@ -15,6 +40,24 @@ function App() {
   const [people, setPeople] = useState<Person[]>([{ id: 1, name: '' }])
   const [tentCount, setTentCount] = useState(0)
   const [pixCopied, setPixCopied] = useState(false)
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+
+  const openLightbox = (index: number) => setLightboxIndex(index)
+  const closeLightbox = () => setLightboxIndex(null)
+  const nextImage = () => setLightboxIndex(prev => prev !== null ? (prev + 1) % galleryImages.length : null)
+  const prevImage = () => setLightboxIndex(prev => prev !== null ? (prev - 1 + galleryImages.length) % galleryImages.length : null)
+
+  // Keyboard navigation for lightbox
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (lightboxIndex === null) return
+      if (e.key === 'Escape') closeLightbox()
+      if (e.key === 'ArrowRight') nextImage()
+      if (e.key === 'ArrowLeft') prevImage()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [lightboxIndex])
 
   const copyPix = () => {
     navigator.clipboard.writeText(PIX_KEY)
@@ -55,7 +98,7 @@ function App() {
     let message = `*RESERVA - CARNAVAL 2026 CAMPING BOTUCATU*\n\n`
     message += `*Participantes (${validPeople.length}):*\n${names}\n\n`
     message += `*Valores:*\n`
-    message += `- ${validPeople.length} pessoa${validPeople.length > 1 ? 's' : ''} x R$ 590,00 = ${formatCurrency(peopleTotal)}\n`
+    message += `- ${validPeople.length} pessoa${validPeople.length > 1 ? 's' : ''} x R$ 295,00 = ${formatCurrency(peopleTotal)}\n`
     
     if (tentCount > 0) {
       message += `- ${tentCount} barraca${tentCount > 1 ? 's' : ''} x R$ 60,00 = ${formatCurrency(tentTotal)}\n`
@@ -141,6 +184,52 @@ function App() {
             </div>
           </div>
         </section>
+
+        {/* Gallery Section */}
+        <section className="section gallery-section">
+          <h2 className="section-title">
+            <CameraIcon />
+            <span className="gradient-text">GALERIA DE FOTOS</span>
+          </h2>
+          <p className="gallery-subtitle">Confira momentos incríveis das nossas aventuras!</p>
+          <div className="gallery-grid">
+            {galleryImages.slice(0, 4).map((img, index) => (
+              <div 
+                key={index} 
+                className="gallery-item"
+                onClick={() => openLightbox(index)}
+              >
+                <img src={img} alt={`Foto ${index + 1}`} loading="lazy" />
+                <div className="gallery-overlay">
+                  <ZoomIcon />
+                </div>
+              </div>
+            ))}
+          </div>
+          <button className="gallery-see-more" onClick={() => openLightbox(0)}>
+            <CameraIcon />
+            Ver todas as {galleryImages.length} fotos
+          </button>
+        </section>
+
+        {/* Lightbox */}
+        {lightboxIndex !== null && (
+          <div className="lightbox" onClick={closeLightbox}>
+            <button className="lightbox-close" onClick={closeLightbox} aria-label="Fechar">
+              <CloseIcon />
+            </button>
+            <button className="lightbox-nav lightbox-prev" onClick={(e) => { e.stopPropagation(); prevImage(); }} aria-label="Anterior">
+              <ChevronLeftIcon />
+            </button>
+            <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+              <img src={galleryImages[lightboxIndex]} alt={`Foto ${lightboxIndex + 1}`} />
+              <div className="lightbox-counter">{lightboxIndex + 1} / {galleryImages.length}</div>
+            </div>
+            <button className="lightbox-nav lightbox-next" onClick={(e) => { e.stopPropagation(); nextImage(); }} aria-label="Próxima">
+              <ChevronRightIcon />
+            </button>
+          </div>
+        )}
 
         {/* Schedule Section */}
         <section className="section">
@@ -285,45 +374,47 @@ function App() {
           </h2>
           
           <div className="pricing-box">
-            <div className="pricing-amount">R$ 590,00</div>
+            <div className="pricing-amount">R$ 295,00</div>
             <div className="pricing-label">por pessoa</div>
             <div className="pricing-includes">
               <span><CheckIcon /> 3 noites de acampamento</span>
-              <span><CheckIcon /> 3 almoços</span>
-              <span><CheckIcon /> 4 cafés da manhã</span>
+              <span><CheckIcon /> Transporte incluso</span>
+            </div>
+            <p className="pricing-note">* Refeições não inclusas</p>
+          </div>
+
+          <div className="notice-boxes-grid">
+            <div className="notice-box compact">
+              <h4><TentIcon /> Locação de Barracas</h4>
+              <div className="notice-tags">
+                <span className="notice-tag highlight"><strong>R$ 60,00</strong> por barraca</span>
+                <span className="notice-tag">2 adultos + 1 criança</span>
+                <span className="notice-tag">Inclui colchão</span>
+              </div>
+            </div>
+
+            <div className="notice-box compact">
+              <h4><CampfireIcon /> Estrutura do Camping</h4>
+              <div className="notice-tags">
+                <span className="notice-tag">Chuveiro quente</span>
+                <span className="notice-tag">Cozinha comunitária</span>
+                <span className="notice-tag">Tomadas 220V</span>
+                <span className="notice-tag">Wi-Fi</span>
+                <span className="notice-tag">Fogueira</span>
+                <span className="notice-tag">Restaurante e bar</span>
+                <span className="notice-tag">Gelo, lenha e carvão</span>
+              </div>
             </div>
           </div>
 
-          <div className="notice-box">
-            <h4><TentIcon /> Locação de Barracas</h4>
-            <ul>
-              <li><strong>R$ 60,00</strong> por barraca (todo o período)</li>
-              <li>Comporta 2 adultos e 1 criança</li>
-              <li>Acompanha colchão</li>
-            </ul>
-          </div>
-
-          <div className="notice-box">
-            <h4><CampfireIcon /> Estrutura do Camping</h4>
-            <ul>
-              <li>Chuveiro quente</li>
-              <li>Cozinha comunitária</li>
-              <li>Tomadas 220V</li>
-              <li>Áreas de Wi-Fi</li>
-              <li>Área de fogueira</li>
-              <li>Restaurante e bar</li>
-              <li>Fornece: Gelo, lenha e carvão</li>
-            </ul>
-          </div>
-
-          <div className="notice-box warning">
+          <div className="notice-box compact warning no-margin">
             <h4><InfoIcon /> Importante</h4>
-            <ul>
-              <li>Bebidas são cobradas à parte nos almoços</li>
-              <li>À noite o restaurante fecha - jantares feitos em grupo</li>
-              <li>É parceria! Quem não cozinha, ajuda na organização 🤝</li>
-              <li>Compras do jantar serão divididas igualmente</li>
-            </ul>
+            <div className="notice-tags">
+              <span className="notice-tag warn">Bebidas cobradas à parte</span>
+              <span className="notice-tag warn">Jantares em grupo</span>
+              <span className="notice-tag warn">Parceria na cozinha 🤝</span>
+              <span className="notice-tag warn">Compras divididas</span>
+            </div>
           </div>
         </section>
       </main>
@@ -399,7 +490,7 @@ function App() {
                   <span>{people.length} pessoa{people.length > 1 ? 's' : ''}</span>
                 </div>
                 <div className="total-row-calc">
-                  <span className="calc-detail">{people.length} × R$ 590</span>
+                  <span className="calc-detail">{people.length} × R$ 295</span>
                   <span className="calc-result">{formatCurrency(peopleTotal)}</span>
                 </div>
               </div>
@@ -644,6 +735,37 @@ const ClimbIcon = () => (
 const QuadIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
     <path strokeLinecap="round" strokeLinejoin="round" d="M5 17a2 2 0 100-4 2 2 0 000 4zm14 0a2 2 0 100-4 2 2 0 000 4zM5 15h14M8 11l2-4h4l2 4M7 11h10v4H7v-4z" />
+  </svg>
+)
+
+const CameraIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
+  </svg>
+)
+
+const ZoomIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6" />
+  </svg>
+)
+
+const CloseIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+  </svg>
+)
+
+const ChevronLeftIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+  </svg>
+)
+
+const ChevronRightIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
   </svg>
 )
 
