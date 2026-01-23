@@ -410,7 +410,7 @@ function App() {
             <h4><InfoIcon /> Importante</h4>
             <div className="notice-tags">
               <span className="notice-tag warn">Bebidas cobradas à parte</span>
-              <span className="notice-tag warn">Jantares em grupo</span>
+              <span className="notice-tag warn">Refeições em grupo</span>
               <span className="notice-tag warn">Parceria na cozinha 🤝</span>
               <span className="notice-tag warn">Compras divididas</span>
             </div>
