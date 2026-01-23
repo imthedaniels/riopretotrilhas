@@ -378,7 +378,6 @@ function App() {
             <div className="pricing-label">por pessoa</div>
             <div className="pricing-includes">
               <span><CheckIcon /> 3 noites de acampamento</span>
-              <span><CheckIcon /> Transporte incluso</span>
             </div>
             <p className="pricing-note">* Refeições não inclusas</p>
           </div>
