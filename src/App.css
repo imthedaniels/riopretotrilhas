@@ -1,11 +1,12 @@
 /* Hero Section */
 .hero {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px;
+  padding: 40px 20px 100px;
   position: relative;
   text-align: center;
 }
@@ -73,7 +74,7 @@
 
 .scroll-indicator {
   position: absolute;
-  bottom: 40px;
+  bottom: 30px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -83,6 +84,7 @@
   color: var(--white-subtle);
   font-size: 0.85rem;
   animation: fadeIn 1s ease-out 1s backwards;
+  z-index: 10;
 }
 
 .scroll-indicator svg {
@@ -1220,6 +1222,14 @@
 }
 
 @media (max-width: 768px) {
+  .hero {
+    padding-bottom: 80px;
+  }
+
+  .scroll-indicator {
+    bottom: 20px;
+  }
+
   .logo {
     width: 220px;
   }
