@@ -527,8 +527,16 @@
   flex-shrink: 0;
 }
 
-.person-input {
+.person-input-wrapper {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.person-input {
+  width: 100%;
   background: var(--bg-dark);
   border: 2px solid var(--border-subtle);
   border-radius: 14px;
@@ -545,8 +553,22 @@
   box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.15);
 }
 
+.person-input.invalid {
+  border-color: #ef4444;
+}
+
+.person-input.invalid:focus {
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15);
+}
+
 .person-input::placeholder {
   color: var(--white-subtle);
+}
+
+.input-error {
+  font-size: 0.8rem;
+  color: #ef4444;
+  padding-left: 4px;
 }
 
 .remove-btn {
@@ -991,6 +1013,23 @@
   text-decoration: underline;
 }
 
+.footer .made-by {
+  margin-top: 15px;
+  font-size: 0.85rem;
+  color: var(--white-subtle);
+}
+
+.footer .heart {
+  color: #ef4444;
+  display: inline-block;
+  animation: heartbeat 1.5s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
 /* Gallery Section */
 .gallery-section {
   max-width: 900px;
@@ -1257,10 +1296,12 @@
   }
 
   .person-input {
-    flex: 1;
-    min-width: 0;
     padding: 10px 12px;
     font-size: 0.9rem;
+  }
+
+  .input-error {
+    font-size: 0.75rem;
   }
 
   .remove-btn {

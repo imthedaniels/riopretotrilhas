@@ -84,8 +84,14 @@ function App() {
   const tentTotal = tentCount * TENT_PRICE
   const total = peopleTotal + tentTotal
 
-  const validPeople = people.filter(p => p.name.trim() !== '')
-  const canSubmit = validPeople.length > 0
+  const isFullName = (name: string) => {
+    const words = name.trim().split(/\s+/).filter(w => w.length > 0)
+    return words.length >= 2
+  }
+
+  const validPeople = people.filter(p => p.name.trim() !== '' && isFullName(p.name))
+  const hasIncompleteName = people.some(p => p.name.trim() !== '' && !isFullName(p.name))
+  const canSubmit = validPeople.length > 0 && !hasIncompleteName
 
   const formatCurrency = (value: number) => {
     return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -427,23 +433,32 @@ function App() {
           </div>
 
           <div className="person-list">
-            {people.map((person, index) => (
-              <div key={person.id} className="person-item" style={{ animationDelay: `${index * 0.1}s` }}>
-                <div className="person-number">{index + 1}</div>
-                <input
-                  type="text"
-                  className="person-input"
-                  placeholder="Nome completo"
-                  value={person.name}
-                  onChange={(e) => updatePersonName(person.id, e.target.value)}
-                />
-                {people.length > 1 && (
-                  <button className="remove-btn" onClick={() => removePerson(person.id)}>
-                    <TrashIcon />
-                  </button>
-                )}
-              </div>
-            ))}
+            {people.map((person, index) => {
+              const hasText = person.name.trim() !== ''
+              const isIncomplete = hasText && !isFullName(person.name)
+              return (
+                <div key={person.id} className="person-item" style={{ animationDelay: `${index * 0.1}s` }}>
+                  <div className="person-number">{index + 1}</div>
+                  <div className="person-input-wrapper">
+                    <input
+                      type="text"
+                      className={`person-input ${isIncomplete ? 'invalid' : ''}`}
+                      placeholder="Nome completo"
+                      value={person.name}
+                      onChange={(e) => updatePersonName(person.id, e.target.value)}
+                    />
+                    {isIncomplete && (
+                      <span className="input-error">Digite o nome completo (nome e sobrenome)</span>
+                    )}
+                  </div>
+                  {people.length > 1 && (
+                    <button className="remove-btn" onClick={() => removePerson(person.id)}>
+                      <TrashIcon />
+                    </button>
+                  )}
+                </div>
+              )
+            })}
             <button className="add-person-btn" onClick={addPerson}>
               <PlusIcon />
               Adicionar pessoa
@@ -566,6 +581,7 @@ function App() {
       <footer className="footer">
         <p>🏕️ Rio Preto Trilhas © 2026</p>
         <p>O local do camping será informado no grupo da viagem</p>
+        <p className="made-by">Feito com <span className="heart">❤️</span> por Daniel</p>
       </footer>
     </>
   )
