@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { supabase, Reserva } from '../lib/supabase'
+import { supabase } from '../lib/supabase'
+import type { Reserva } from '../lib/supabase'
 import './Lista.css'
 
 const SENHA_ADMIN = 'julio'
