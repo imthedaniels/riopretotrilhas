@@ -573,6 +573,7 @@ function App() {
             <div className="deadline">
               ⚠️ Último dia para reservar: <strong>06/02/2026</strong>
             </div>
+            <p className="camping-note">📍 O local do camping será informado no grupo da viagem</p>
           </div>
       </div>
       </section>
@@ -580,7 +581,6 @@ function App() {
       {/* Footer */}
       <footer className="footer">
         <p>🏕️ Rio Preto Trilhas © 2026</p>
-        <p>O local do camping será informado no grupo da viagem</p>
         <p className="made-by">Feito com <span className="heart">❤️</span> por Daniel</p>
       </footer>
     </>
