@@ -1256,6 +1256,14 @@
   letter-spacing: 0.1em;
 }
 
+.lightbox-mobile-nav {
+  display: none;
+}
+
+.lightbox .mobile-only {
+  display: none;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .info-grid {
@@ -1370,31 +1378,81 @@
   }
 
   /* Lightbox mobile improvements */
-  .lightbox-nav {
-    width: 50px;
-    height: 50px;
-    background: rgba(255, 107, 0, 0.6);
+  .lightbox {
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
   }
 
-  .lightbox-prev {
-    left: 10px;
+  .lightbox-close.desktop-only {
+    display: none;
   }
 
-  .lightbox-next {
+  .lightbox-close.mobile-only {
+    display: flex;
+    position: absolute;
+    top: 10px;
     right: 10px;
+    width: 44px;
+    height: 44px;
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    z-index: 100;
   }
 
-  .lightbox-close {
-    top: 15px;
-    right: 15px;
-    width: 45px;
-    height: 45px;
-    background: rgba(255, 107, 0, 0.5);
+  .lightbox-content {
+    position: relative;
+  }
+
+  .lightbox-content {
+    max-height: none;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   .lightbox-content img {
-    max-width: calc(100vw - 80px);
-    max-height: calc(85vh - 60px);
+    max-width: 100%;
+    max-height: 55vh;
+    width: auto;
+    margin-bottom: 15px;
+  }
+
+  .lightbox-nav.desktop-only {
+    display: none;
+  }
+
+  .lightbox-counter {
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+  }
+
+  .lightbox-mobile-nav {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    align-items: center;
+    margin-top: 15px;
+  }
+
+  .lightbox-mobile-nav .lightbox-nav {
+    position: static;
+    transform: none;
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 107, 0, 0.6);
+  }
+
+  .lightbox-mobile-nav .lightbox-nav:hover {
+    transform: none;
+  }
+
+  .lightbox-mobile-nav .lightbox-nav:active {
+    transform: scale(0.95);
+    background: rgba(255, 107, 0, 0.8);
   }
 }
 
@@ -1447,29 +1505,25 @@
     padding: 14px 20px;
   }
 
-  .lightbox-nav {
-    width: 44px;
-    height: 44px;
+  .lightbox-content img {
+    max-height: 50vh;
   }
 
-  .lightbox-nav svg {
-    width: 22px;
-    height: 22px;
+  .lightbox-mobile-nav .lightbox-nav {
+    width: 55px;
+    height: 55px;
   }
 
-  .lightbox-prev {
-    left: 8px;
-  }
-
-  .lightbox-next {
-    right: 8px;
+  .lightbox-mobile-nav .lightbox-nav svg {
+    width: 24px;
+    height: 24px;
   }
 
   .lightbox-close {
     top: 10px;
     right: 10px;
-    width: 40px;
-    height: 40px;
+    width: 46px;
+    height: 46px;
   }
 
   .notice-tag {

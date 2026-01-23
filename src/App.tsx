@@ -244,24 +244,40 @@ function App() {
           </div>
           <button className="gallery-see-more" onClick={() => openLightbox(0)}>
             <CameraIcon />
-            Ver todas as {galleryImages.length} fotos
+            Veja todas as fotos
           </button>
         </section>
 
         {/* Lightbox */}
         {lightboxIndex !== null && (
           <div className="lightbox" onClick={closeLightbox}>
-            <button className="lightbox-close" onClick={closeLightbox} aria-label="Fechar">
+            {/* Desktop close button */}
+            <button className="lightbox-close desktop-only" onClick={(e) => { e.stopPropagation(); closeLightbox(); }} aria-label="Fechar">
               <CloseIcon />
             </button>
-            <button className="lightbox-nav lightbox-prev" onClick={(e) => { e.stopPropagation(); prevImage(); }} aria-label="Anterior">
+            {/* Desktop nav - left */}
+            <button className="lightbox-nav lightbox-prev desktop-only" onClick={(e) => { e.stopPropagation(); prevImage(); }} aria-label="Anterior">
               <ChevronLeftIcon />
             </button>
             <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+              {/* Mobile close button - on top of image */}
+              <button className="lightbox-close mobile-only" onClick={closeLightbox} aria-label="Fechar">
+                <CloseIcon />
+              </button>
               <img src={galleryImages[lightboxIndex]} alt={`Foto ${lightboxIndex + 1}`} />
               <div className="lightbox-counter">{lightboxIndex + 1} / {galleryImages.length}</div>
+              {/* Mobile nav - below image */}
+              <div className="lightbox-mobile-nav">
+                <button className="lightbox-nav" onClick={prevImage} aria-label="Anterior">
+                  <ChevronLeftIcon />
+                </button>
+                <button className="lightbox-nav" onClick={nextImage} aria-label="Próxima">
+                  <ChevronRightIcon />
+                </button>
+              </div>
             </div>
-            <button className="lightbox-nav lightbox-next" onClick={(e) => { e.stopPropagation(); nextImage(); }} aria-label="Próxima">
+            {/* Desktop nav - right */}
+            <button className="lightbox-nav lightbox-next desktop-only" onClick={(e) => { e.stopPropagation(); nextImage(); }} aria-label="Próxima">
               <ChevronRightIcon />
             </button>
           </div>
