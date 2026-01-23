@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import './App.css'
+import { supabase } from './lib/supabase'
 
 // Importar imagens da galeria
 import img1 from './assets/images/a (1).jpeg'
@@ -41,6 +42,7 @@ function App() {
   const [tentCount, setTentCount] = useState(0)
   const [pixCopied, setPixCopied] = useState(false)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const [enviando, setEnviando] = useState(false)
 
   const openLightbox = (index: number) => setLightboxIndex(index)
   const closeLightbox = () => setLightboxIndex(null)
@@ -97,37 +99,65 @@ function App() {
     return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
   }
 
-  const sendWhatsApp = () => {
-    const names = validPeople.map(p => `- ${p.name.trim()}`).join('\n')
-    const halfPayment = total / 2
-    
-    let message = `*RESERVA - CARNAVAL 2026 CAMPING BOTUCATU*\n\n`
-    message += `*Participantes (${validPeople.length}):*\n${names}\n\n`
-    message += `*Valores:*\n`
-    message += `- ${validPeople.length} pessoa${validPeople.length > 1 ? 's' : ''} x R$ 295,00 = ${formatCurrency(peopleTotal)}\n`
-    
-    if (tentCount > 0) {
-      message += `- ${tentCount} barraca${tentCount > 1 ? 's' : ''} x R$ 60,00 = ${formatCurrency(tentTotal)}\n`
-    }
-    
-    message += `\n*TOTAL: ${formatCurrency(total)}*\n\n`
-    message += `----------------------------\n`
-    message += `*PAGAMENTO:*\n`
-    message += `- 50% na reserva: *${formatCurrency(halfPayment)}*\n`
-    message += `- Restante ate 06/02: *${formatCurrency(halfPayment)}*\n\n`
-    message += `*PIX:* ${PIX_KEY}\n`
-    message += `*Nome:* Claudia Maria Perini\n\n`
-    message += `----------------------------\n`
-    message += `*DADOS DO EVENTO:*\n`
-    message += `Data: 14 a 17 de Fevereiro 2026\n`
-    message += `Ponto de encontro: Posto Chiesa Brasilia - Av. Fernando Costa\n`
-    message += `Horario de saida: 4h\n\n`
-    message += `----------------------------\n`
-    message += `Ultimo dia para reservar: *06/02/2026*\n\n`
-    message += `Envie os comprovantes de pagamento neste mesmo numero!`
+  const sendWhatsApp = async () => {
+    if (enviando) return
+    setEnviando(true)
 
-    const encodedMessage = encodeURIComponent(message)
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`, '_blank')
+    try {
+      // Salvar reserva no banco antes de abrir WhatsApp
+      const nomesPessoas = validPeople.map(p => p.name.trim())
+      const reserva = {
+        nome: nomesPessoas[0], // Primeiro nome como identificador
+        pessoas: nomesPessoas,
+        quantidade_pessoas: validPeople.length,
+        quantidade_barracas: tentCount,
+        valor_total: total,
+        valor_pago: 0,
+        status: 'pendente' as const,
+        data_reserva: new Date().toISOString(),
+      }
+
+      const { error } = await supabase.from('reservas').insert([reserva])
+      
+      if (error) {
+        console.error('Erro ao salvar reserva:', error)
+        // Continua mesmo se der erro, para não bloquear o usuário
+      }
+
+      // Montar mensagem do WhatsApp
+      const names = validPeople.map(p => `- ${p.name.trim()}`).join('\n')
+      const halfPayment = total / 2
+      
+      let message = `*RESERVA - CARNAVAL 2026 CAMPING BOTUCATU*\n\n`
+      message += `*Participantes (${validPeople.length}):*\n${names}\n\n`
+      message += `*Valores:*\n`
+      message += `- ${validPeople.length} pessoa${validPeople.length > 1 ? 's' : ''} x R$ 295,00 = ${formatCurrency(peopleTotal)}\n`
+      
+      if (tentCount > 0) {
+        message += `- ${tentCount} barraca${tentCount > 1 ? 's' : ''} x R$ 60,00 = ${formatCurrency(tentTotal)}\n`
+      }
+      
+      message += `\n*TOTAL: ${formatCurrency(total)}*\n\n`
+      message += `----------------------------\n`
+      message += `*PAGAMENTO:*\n`
+      message += `- 50% na reserva: *${formatCurrency(halfPayment)}*\n`
+      message += `- Restante ate 06/02: *${formatCurrency(halfPayment)}*\n\n`
+      message += `*PIX:* ${PIX_KEY}\n`
+      message += `*Nome:* Claudia Maria Perini\n\n`
+      message += `----------------------------\n`
+      message += `*DADOS DO EVENTO:*\n`
+      message += `Data: 14 a 17 de Fevereiro 2026\n`
+      message += `Ponto de encontro: Posto Chiesa Brasilia - Av. Fernando Costa\n`
+      message += `Horario de saida: 4h\n\n`
+      message += `----------------------------\n`
+      message += `Ultimo dia para reservar: *06/02/2026*\n\n`
+      message += `Envie os comprovantes de pagamento neste mesmo numero!`
+
+      const encodedMessage = encodeURIComponent(message)
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`, '_blank')
+    } finally {
+      setEnviando(false)
+    }
   }
 
   return (
@@ -551,10 +581,10 @@ function App() {
           <button 
             className="whatsapp-btn" 
             onClick={sendWhatsApp}
-            disabled={!canSubmit}
+            disabled={!canSubmit || enviando}
           >
             <WhatsAppIcon />
-            {canSubmit ? 'Enviar Reserva pelo WhatsApp' : 'Preencha ao menos um nome'}
+            {enviando ? 'Salvando reserva...' : canSubmit ? 'Enviar Reserva pelo WhatsApp' : 'Preencha ao menos um nome'}
           </button>
 
           <div className="payment-info">
