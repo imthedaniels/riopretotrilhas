@@ -1,11 +1,26 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
-import type { Reserva } from '../lib/supabase'
+import type { Reserva, Veiculo } from '../lib/supabase'
 import './Lista.css'
 
 const SENHA_ADMIN = 'julio'
 const PRECO_PESSOA = 295
 const PRECO_BARRACA = 60
+
+// Toast types
+interface Toast {
+  id: number
+  type: 'success' | 'error' | 'warning' | 'info'
+  message: string
+}
+
+// Confirm Modal types
+interface ConfirmModal {
+  show: boolean
+  title: string
+  message: string
+  onConfirm: () => void
+}
 
 function Lista() {
   const [autenticado, setAutenticado] = useState(false)
@@ -32,6 +47,43 @@ function Lista() {
   const [formObs, setFormObs] = useState('')
   const [salvando, setSalvando] = useState(false)
 
+  // Abas
+  const [abaAtiva, setAbaAtiva] = useState<'reservas' | 'caronas'>('reservas')
+
+  // Caronas
+  const [veiculos, setVeiculos] = useState<Veiculo[]>([])
+  const [showVeiculoForm, setShowVeiculoForm] = useState(false)
+  const [novoMotorista, setNovoMotorista] = useState('')
+  const [novoVagas, setNovoVagas] = useState(4)
+  const [salvandoVeiculo, setSalvandoVeiculo] = useState(false)
+
+  // Toast notifications
+  const [toasts, setToasts] = useState<Toast[]>([])
+  
+  // Confirm modal
+  const [confirmModal, setConfirmModal] = useState<ConfirmModal>({
+    show: false,
+    title: '',
+    message: '',
+    onConfirm: () => {}
+  })
+
+  const showToast = (type: Toast['type'], message: string) => {
+    const id = Date.now()
+    setToasts(prev => [...prev, { id, type, message }])
+    setTimeout(() => {
+      setToasts(prev => prev.filter(t => t.id !== id))
+    }, 4000)
+  }
+
+  const showConfirm = (title: string, message: string, onConfirm: () => void) => {
+    setConfirmModal({ show: true, title, message, onConfirm })
+  }
+
+  const closeConfirm = () => {
+    setConfirmModal({ show: false, title: '', message: '', onConfirm: () => {} })
+  }
+
   // Máscara de moeda
   const handleValorChange = (valor: string, setValor: (v: number) => void, setDisplay: (v: string) => void) => {
     const apenasNumeros = valor.replace(/\D/g, '')
@@ -51,7 +103,10 @@ function Lista() {
   }, [])
 
   useEffect(() => {
-    if (autenticado) carregarReservas()
+    if (autenticado) {
+      carregarReservas()
+      carregarVeiculos()
+    }
   }, [autenticado])
 
   const verificarSenha = () => {
@@ -81,6 +136,101 @@ function Lista() {
     setLoading(false)
   }
 
+  const carregarVeiculos = async () => {
+    const { data, error } = await supabase
+      .from('veiculos')
+      .select('*')
+      .order('motorista', { ascending: true })
+    
+    if (error) console.error('Erro ao carregar veículos:', error)
+    else setVeiculos(data || [])
+  }
+
+  const salvarVeiculo = async () => {
+    if (!novoMotorista.trim()) {
+      showToast('warning', 'Digite o nome do motorista')
+      return
+    }
+    setSalvandoVeiculo(true)
+    
+    const novoVeiculo: Omit<Veiculo, 'id'> = {
+      motorista: novoMotorista.trim(),
+      vagas: novoVagas,
+      passageiros: []
+    }
+
+    const { error } = await supabase.from('veiculos').insert([novoVeiculo])
+    
+    if (error) {
+      console.error('Erro ao salvar veículo:', error)
+      showToast('error', 'Erro ao salvar veículo')
+    } else {
+      showToast('success', 'Veículo cadastrado com sucesso!')
+      setNovoMotorista('')
+      setNovoVagas(4)
+      setShowVeiculoForm(false)
+      carregarVeiculos()
+    }
+    setSalvandoVeiculo(false)
+  }
+
+  const adicionarPassageiro = async (veiculoId: number, pessoa: string) => {
+    const veiculo = veiculos.find(v => v.id === veiculoId)
+    if (!veiculo) return
+    
+    if (veiculo.passageiros.length >= veiculo.vagas) {
+      showToast('warning', 'Este veículo já está cheio!')
+      return
+    }
+
+    const novosPassageiros = [...veiculo.passageiros, pessoa]
+    const { error } = await supabase
+      .from('veiculos')
+      .update({ passageiros: novosPassageiros })
+      .eq('id', veiculoId)
+    
+    if (error) {
+      console.error('Erro ao adicionar passageiro:', error)
+      showToast('error', 'Erro ao adicionar passageiro')
+    } else {
+      showToast('success', `${pessoa.split(' ')[0]} adicionado ao veículo!`)
+      carregarVeiculos()
+    }
+  }
+
+  const removerPassageiro = async (veiculoId: number, pessoa: string) => {
+    const veiculo = veiculos.find(v => v.id === veiculoId)
+    if (!veiculo) return
+
+    const novosPassageiros = veiculo.passageiros.filter(p => p !== pessoa)
+    const { error } = await supabase
+      .from('veiculos')
+      .update({ passageiros: novosPassageiros })
+      .eq('id', veiculoId)
+    
+    if (error) {
+      console.error('Erro ao remover passageiro:', error)
+      showToast('error', 'Erro ao remover passageiro')
+    } else {
+      showToast('info', `${pessoa.split(' ')[0]} removido do veículo`)
+      carregarVeiculos()
+    }
+  }
+
+  const excluirVeiculo = (id: number) => {
+    showConfirm('Excluir Veículo', 'Tem certeza que deseja excluir este veículo?', async () => {
+      const { error } = await supabase.from('veiculos').delete().eq('id', id)
+      if (error) {
+        console.error('Erro ao excluir:', error)
+        showToast('error', 'Erro ao excluir veículo')
+      } else {
+        showToast('success', 'Veículo excluído com sucesso!')
+        carregarVeiculos()
+      }
+      closeConfirm()
+    })
+  }
+
   const calcularValorTotal = () => {
     const pessoasValidas = formPessoas.filter(p => p.trim() !== '')
     return (pessoasValidas.length * PRECO_PESSOA) + (formBarracas * PRECO_BARRACA)
@@ -101,7 +251,7 @@ function Lista() {
   const salvarReserva = async () => {
     const pessoasValidas = formPessoas.filter(p => p.trim() !== '')
     if (pessoasValidas.length === 0) {
-      alert('Adicione pelo menos uma pessoa')
+      showToast('warning', 'Adicione pelo menos uma pessoa')
       return
     }
 
@@ -128,8 +278,9 @@ function Lista() {
     
     if (error) {
       console.error('Erro ao salvar:', error)
-      alert('Erro ao salvar reserva')
+      showToast('error', 'Erro ao salvar reserva')
     } else {
+      showToast('success', 'Reserva salva com sucesso!')
       setFormPessoas([''])
       setFormBarracas(0)
       setFormValorPago(0)
@@ -147,8 +298,13 @@ function Lista() {
       .update({ valor_pago: reserva.valor_total, status: 'pago' })
       .eq('id', reserva.id)
     
-    if (error) console.error('Erro ao atualizar:', error)
-    else carregarReservas()
+    if (error) {
+      console.error('Erro ao atualizar:', error)
+      showToast('error', 'Erro ao atualizar pagamento')
+    } else {
+      showToast('success', 'Pagamento completo registrado!')
+      carregarReservas()
+    }
   }
 
   const marcarParcial = async (reserva: Reserva) => {
@@ -158,8 +314,13 @@ function Lista() {
       .update({ valor_pago: metade, status: 'parcial' })
       .eq('id', reserva.id)
     
-    if (error) console.error('Erro ao atualizar:', error)
-    else carregarReservas()
+    if (error) {
+      console.error('Erro ao atualizar:', error)
+      showToast('error', 'Erro ao atualizar pagamento')
+    } else {
+      showToast('success', 'Pagamento de 50% registrado!')
+      carregarReservas()
+    }
   }
 
   const completarPagamento = async (reserva: Reserva) => {
@@ -168,8 +329,13 @@ function Lista() {
       .update({ valor_pago: reserva.valor_total, status: 'pago' })
       .eq('id', reserva.id)
     
-    if (error) console.error('Erro ao atualizar:', error)
-    else carregarReservas()
+    if (error) {
+      console.error('Erro ao atualizar:', error)
+      showToast('error', 'Erro ao atualizar pagamento')
+    } else {
+      showToast('success', 'Pagamento completo! 🎉')
+      carregarReservas()
+    }
   }
 
   const salvarEdicao = async () => {
@@ -184,21 +350,29 @@ function Lista() {
       .update({ valor_pago: editValorPago, status, observacoes: editObs || null })
       .eq('id', modalReserva.id)
     
-    if (error) console.error('Erro ao atualizar:', error)
-    else {
+    if (error) {
+      console.error('Erro ao atualizar:', error)
+      showToast('error', 'Erro ao salvar alterações')
+    } else {
+      showToast('success', 'Alterações salvas com sucesso!')
       setModalReserva(null)
       carregarReservas()
     }
   }
 
-  const excluirReserva = async (id: number) => {
-    if (!confirm('Tem certeza que deseja excluir esta reserva?')) return
-    const { error } = await supabase.from('reservas').delete().eq('id', id)
-    if (error) console.error('Erro ao excluir:', error)
-    else {
-      setModalReserva(null)
-      carregarReservas()
-    }
+  const excluirReserva = (id: number) => {
+    showConfirm('Excluir Reserva', 'Tem certeza que deseja excluir esta reserva? Esta ação não pode ser desfeita.', async () => {
+      const { error } = await supabase.from('reservas').delete().eq('id', id)
+      if (error) {
+        console.error('Erro ao excluir:', error)
+        showToast('error', 'Erro ao excluir reserva')
+      } else {
+        showToast('success', 'Reserva excluída com sucesso!')
+        setModalReserva(null)
+        carregarReservas()
+      }
+      closeConfirm()
+    })
   }
 
   const abrirModal = (reserva: Reserva, mode: 'view' | 'edit') => {
@@ -226,6 +400,13 @@ function Lista() {
   // Cálculos dos confirmados
   const totalPessoasConfirmadas = confirmados.reduce((acc, r) => acc + r.quantidade_pessoas, 0)
   const totalBarracasConfirmadas = confirmados.reduce((acc, r) => acc + r.quantidade_barracas, 0)
+
+  // Todas as pessoas confirmadas para caronas
+  const todasPessoas = confirmados.flatMap(r => r.pessoas)
+  const pessoasEmVeiculos = veiculos.flatMap(v => v.passageiros)
+  const pessoasSemCarona = todasPessoas.filter(p => !pessoasEmVeiculos.includes(p))
+  const totalVagas = veiculos.reduce((acc, v) => acc + v.vagas, 0)
+  const totalOcupadas = veiculos.reduce((acc, v) => acc + v.passageiros.length, 0)
 
   // Tela de login
   if (!autenticado) {
@@ -260,6 +441,25 @@ function Lista() {
         </div>
       </header>
 
+      {/* Abas */}
+      <div className="tabs">
+        <button 
+          className={`tab ${abaAtiva === 'reservas' ? 'active' : ''}`}
+          onClick={() => setAbaAtiva('reservas')}
+        >
+          📋 Reservas
+        </button>
+        <button 
+          className={`tab ${abaAtiva === 'caronas' ? 'active' : ''}`}
+          onClick={() => setAbaAtiva('caronas')}
+        >
+          🚗 Caronas
+        </button>
+      </div>
+
+      {/* ABA RESERVAS */}
+      {abaAtiva === 'reservas' && (
+      <>
       {/* Dashboard Cards */}
       <div className="dashboard-cards">
         <div className="dash-card">
@@ -467,6 +667,163 @@ function Lista() {
           </>
         )}
       </div>
+      </>
+      )}
+
+      {/* ABA CARONAS */}
+      {abaAtiva === 'caronas' && (
+      <>
+        {/* Dashboard Caronas */}
+        <div className="dashboard-cards">
+          <div className="dash-card">
+            <span className="dash-icon">👥</span>
+            <div className="dash-info">
+              <span className="dash-value">{todasPessoas.length}</span>
+              <span className="dash-label">Total confirmados</span>
+            </div>
+          </div>
+          <div className="dash-card">
+            <span className="dash-icon">🚗</span>
+            <div className="dash-info">
+              <span className="dash-value">{veiculos.length}</span>
+              <span className="dash-label">Veículos</span>
+            </div>
+          </div>
+          <div className="dash-card">
+            <span className="dash-icon">💺</span>
+            <div className="dash-info">
+              <span className="dash-value">{totalOcupadas}/{totalVagas}</span>
+              <span className="dash-label">Vagas ocupadas</span>
+            </div>
+          </div>
+          <div className="dash-card pending">
+            <span className="dash-icon">❓</span>
+            <div className="dash-info">
+              <span className="dash-value">{pessoasSemCarona.length}</span>
+              <span className="dash-label">Sem carona</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Actions Caronas */}
+        <div className="lista-actions">
+          <button className="add-btn" onClick={() => setShowVeiculoForm(!showVeiculoForm)}>
+            {showVeiculoForm ? '✕ Cancelar' : '+ Adicionar Veículo'}
+          </button>
+          <button className="refresh-btn" onClick={carregarVeiculos}>
+            🔄 Atualizar
+          </button>
+        </div>
+
+        {/* Form Novo Veículo */}
+        {showVeiculoForm && (
+          <div className="form-card">
+            <h3>Novo Veículo</h3>
+            <div className="form-row">
+              <div className="form-group" style={{ flex: 2 }}>
+                <label>Motorista</label>
+                <input
+                  type="text"
+                  value={novoMotorista}
+                  onChange={(e) => setNovoMotorista(e.target.value)}
+                  placeholder="Nome do motorista"
+                />
+              </div>
+              <div className="form-group">
+                <label>Vagas</label>
+                <div className="quantity-control">
+                  <button type="button" className="qty-btn" onClick={() => setNovoVagas(Math.max(1, novoVagas - 1))}>−</button>
+                  <span className="qty-value">{novoVagas}</span>
+                  <button type="button" className="qty-btn" onClick={() => setNovoVagas(novoVagas + 1)}>+</button>
+                </div>
+              </div>
+            </div>
+            <button className="save-btn" onClick={salvarVeiculo} disabled={salvandoVeiculo}>
+              {salvandoVeiculo ? 'Salvando...' : '✓ Salvar Veículo'}
+            </button>
+          </div>
+        )}
+
+        {/* Lista de pessoas sem carona */}
+        {pessoasSemCarona.length > 0 && (
+          <div className="sem-carona-section">
+            <h3>Pessoas sem carona ({pessoasSemCarona.length})</h3>
+            <div className="sem-carona-list">
+              {pessoasSemCarona.map((pessoa, i) => (
+                <span key={i} className="sem-carona-tag">{pessoa}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Lista de Veículos */}
+        <div className="veiculos-section">
+          <h3>Veículos ({veiculos.length})</h3>
+          
+          {veiculos.length === 0 ? (
+            <p className="empty">Nenhum veículo cadastrado</p>
+          ) : (
+            <div className="veiculos-grid">
+              {veiculos.map((veiculo) => (
+                <div key={veiculo.id} className="veiculo-card">
+                  <div className="veiculo-header">
+                    <h4>🚗 {veiculo.motorista}</h4>
+                    <span className={`vagas-badge ${veiculo.passageiros.length >= veiculo.vagas ? 'cheio' : ''}`}>
+                      {veiculo.passageiros.length}/{veiculo.vagas} vagas
+                    </span>
+                  </div>
+                  
+                  <div className="veiculo-passageiros">
+                    {veiculo.passageiros.length === 0 ? (
+                      <p className="empty-veiculo">Nenhum passageiro</p>
+                    ) : (
+                      veiculo.passageiros.map((passageiro, i) => (
+                        <div key={i} className="passageiro-item">
+                          <span>{passageiro}</span>
+                          <button 
+                            className="remove-passageiro" 
+                            onClick={() => removerPassageiro(veiculo.id!, passageiro)}
+                            title="Remover"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {veiculo.passageiros.length < veiculo.vagas && pessoasSemCarona.length > 0 && (
+                    <div className="adicionar-passageiro">
+                      <select 
+                        defaultValue="" 
+                        onChange={(e) => {
+                          if (e.target.value) {
+                            adicionarPassageiro(veiculo.id!, e.target.value)
+                            e.target.value = ''
+                          }
+                        }}
+                      >
+                        <option value="">+ Adicionar passageiro</option>
+                        {pessoasSemCarona.map((pessoa, i) => (
+                          <option key={i} value={pessoa}>{pessoa}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <button 
+                    className="veiculo-delete" 
+                    onClick={() => excluirVeiculo(veiculo.id!)}
+                  >
+                    🗑️ Excluir veículo
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </>
+      )}
 
       {/* Modal */}
       {modalReserva && (
@@ -613,6 +970,39 @@ function Lista() {
             <button className="modal-btn cancel" onClick={() => setShowListaSimples(false)} style={{ width: '100%', marginTop: '20px' }}>
               Fechar
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Toast Notifications */}
+      <div className="toast-container">
+        {toasts.map((toast) => (
+          <div key={toast.id} className={`toast toast-${toast.type}`}>
+            <span className="toast-icon">
+              {toast.type === 'success' && '✓'}
+              {toast.type === 'error' && '✕'}
+              {toast.type === 'warning' && '⚠'}
+              {toast.type === 'info' && 'ℹ'}
+            </span>
+            <span className="toast-message">{toast.message}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Confirm Modal */}
+      {confirmModal.show && (
+        <div className="modal-overlay">
+          <div className="modal confirm-modal">
+            <h2>{confirmModal.title}</h2>
+            <p className="confirm-message">{confirmModal.message}</p>
+            <div className="confirm-actions">
+              <button className="modal-btn cancel" onClick={closeConfirm}>
+                Cancelar
+              </button>
+              <button className="modal-btn delete" onClick={confirmModal.onConfirm}>
+                Confirmar
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -20,3 +20,10 @@ export interface Reserva {
   observacoes?: string
 }
 
+export interface Veiculo {
+  id?: number
+  motorista: string
+  vagas: number
+  passageiros: string[] // Array com nomes dos passageiros
+}
+
