@@ -526,15 +526,36 @@
 
 .reservas-table {
   width: 100%;
+  min-width: 850px;
   border-collapse: collapse;
   background: rgba(25, 25, 35, 0.95);
+  table-layout: fixed;
 }
+
+/* Larguras fixas das colunas */
+.reservas-table th:nth-child(1),
+.reservas-table td:nth-child(1) { width: 140px; } /* Nome */
+.reservas-table th:nth-child(2),
+.reservas-table td:nth-child(2) { width: 70px; }  /* Pessoas */
+.reservas-table th:nth-child(3),
+.reservas-table td:nth-child(3) { width: 80px; }  /* Barracas */
+.reservas-table th:nth-child(4),
+.reservas-table td:nth-child(4) { width: 90px; }  /* Total */
+.reservas-table th:nth-child(5),
+.reservas-table td:nth-child(5) { width: 90px; }  /* Pago */
+.reservas-table th:nth-child(6),
+.reservas-table td:nth-child(6) { width: 90px; }  /* Status */
+.reservas-table th:nth-child(7),
+.reservas-table td:nth-child(7) { width: 95px; }  /* Data */
+.reservas-table th:nth-child(8),
+.reservas-table td:nth-child(8) { width: 145px; } /* Ações */
 
 .reservas-table th,
 .reservas-table td {
-  padding: 14px 16px;
+  padding: 12px 10px;
   text-align: left;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  vertical-align: middle;
 }
 
 .reservas-table th {
@@ -568,6 +589,10 @@
 
 .td-nome {
   font-weight: 600;
+  max-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .td-pago {
@@ -576,7 +601,8 @@
 
 .td-actions {
   display: flex;
-  gap: 6px;
+  gap: 4px;
+  white-space: nowrap;
 }
 
 .status-badge {
@@ -604,13 +630,14 @@
 
 /* Action Buttons */
 .action-btn {
-  padding: 6px 10px;
+  padding: 6px 8px;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 500;
+  flex-shrink: 0;
 }
 
 .action-btn.view {
